@@ -65,6 +65,13 @@
     const valueForm = document.getElementById("value-form");
     if (valueForm) {
       valueForm.addEventListener("submit", function (e) { e.preventDefault(); runValue(); });
+      window.gt.bindUnitPicker("value-unit", "value-weight", "value-karat");
+      const unitSelect = document.getElementById("value-unit");
+      if (unitSelect) unitSelect.addEventListener("change", runValue);
+      const weightInput = document.getElementById("value-weight");
+      if (weightInput) weightInput.addEventListener("input", function () {
+        if (unitSelect) unitSelect.value = "";
+      });
       runValue();
     }
     const budgetForm = document.getElementById("budget-form");

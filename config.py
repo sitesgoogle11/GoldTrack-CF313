@@ -30,6 +30,8 @@ class Config:
     GOLD_API_PROVIDER = os.getenv("GOLD_API_PROVIDER", "auto")  # auto | goldapi | gold-api
     FX_CACHE_SECONDS = int(os.getenv("FX_CACHE_SECONDS", "3600"))
     UPDATE_MINUTES = int(os.getenv("UPDATE_MINUTES", "5"))
+    # serverless deployments set this: no long-lived process to host the scheduler
+    DISABLE_SCHEDULER = os.getenv("DISABLE_SCHEDULER", "0") == "1"
 
     # --- sessions / security ---
     SESSION_COOKIE_HTTPONLY = True
@@ -42,7 +44,7 @@ class Config:
     CORS_ORIGINS = [o.strip() for o in os.getenv("CORS_ORIGINS", "*").split(",") if o.strip()]
 
     # --- uploads ---
-    UPLOAD_FOLDER = os.path.join(BASE_DIR, "static", "uploads")
+    UPLOAD_FOLDER = os.getenv("UPLOAD_FOLDER") or os.path.join(BASE_DIR, "static", "uploads")
     ALLOWED_AVATAR_EXT = {"png", "jpg", "jpeg", "webp"}
 
 

@@ -8,6 +8,7 @@ from models import Alert, Notification
 from services.analysis import analyse
 from services.gold import gold_service
 from services.portfolio import summarise
+from utils.units import STANDARD_UNITS, UNIT_GROUPS, units_with_values
 from utils.validation import to_int
 
 pages_bp = Blueprint("pages", __name__)
@@ -19,6 +20,8 @@ def inject_globals():
         "prices": gold_service.current_prices(),
         "year": datetime.utcnow().year,
         "karats": (24, 21, 18),
+        "units": STANDARD_UNITS,
+        "unit_groups": UNIT_GROUPS,
     }
 
 
@@ -38,7 +41,8 @@ def gold_prices():
             "day": gold_service.daily_change(karat),
             "month": gold_service.history(karat, 30)["stats"],
         }
-    return render_template("gold_prices.html", rows=rows, status=gold_service.status())
+    return render_template("gold_prices.html", rows=rows, status=gold_service.status(),
+                           unit_rows=units_with_values(gold_service.price_of))
 
 
 @pages_bp.route("/calculator")

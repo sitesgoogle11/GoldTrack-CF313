@@ -74,6 +74,21 @@
     requestAnimationFrame(frame);
   };
 
+  /* standard bullion bar / gold pound picker: fills weight and karat */
+  window.gt.bindUnitPicker = function (selectId, weightId, karatId) {
+    const sel = document.getElementById(selectId);
+    if (!sel) return;
+    sel.addEventListener("change", function () {
+      const opt = sel.options[sel.selectedIndex];
+      if (!opt || !opt.dataset.grams) return;
+      const w = document.getElementById(weightId);
+      const k = document.getElementById(karatId);
+      if (w) w.value = opt.dataset.grams;
+      if (k) k.value = opt.dataset.karat;
+      sel.dataset.picked = opt.value;
+    });
+  };
+
   /* live price refresh */
   window.refreshPrices = async function () {
     const data = await window.gt.api.post("/api/prices/refresh", {});

@@ -66,6 +66,17 @@
       <button class="icon-btn" data-close-modal aria-label="Close">✕</button>
     </div>
     <form id="holding-form">
+      <div class="field"><label for="h-unit">Standard bar or pound (optional)</label>
+        <select id="h-unit">
+          <option value="">Custom weight</option>
+          {% for group, items in units|groupby('group') %}
+          <optgroup label="{{ 'Gold bars - سبائك' if group == 'bar' else 'Gold pounds - جنيهات' }}">
+            {% for u in items %}<option value="{{ u.id }}" data-grams="{{ u.grams }}" data-karat="{{ u.karat }}">{{ u.label }} · {{ u.karat }}K</option>{% endfor %}
+          </optgroup>
+          {% endfor %}
+        </select>
+        <div class="hint">Pick a bar or a gold pound and the weight and karat fill in.</div>
+      </div>
       <div class="field-row">
         <div class="field"><label for="h-karat">Karat</label>
           <select id="h-karat" name="karat">

@@ -15,6 +15,17 @@
         <div class="card">
           <h3 style="font-size:1.05rem">What is my gold worth?</h3>
           <form id="value-form">
+            <div class="field"><label for="value-unit">Standard bar or pound (optional)</label>
+              <select id="value-unit">
+                <option value="">Custom weight</option>
+                {% for group, items in units|groupby('group') %}
+                <optgroup label="{{ 'Gold bars - سبائك' if group == 'bar' else 'Gold pounds - جنيهات' }}">
+                  {% for u in items %}<option value="{{ u.id }}" data-grams="{{ u.grams }}" data-karat="{{ u.karat }}">{{ u.label }} · {{ u.karat }}K</option>{% endfor %}
+                </optgroup>
+                {% endfor %}
+              </select>
+              <div class="hint">Pick a bar or a gold pound and the weight and karat fill in.</div>
+            </div>
             <div class="field-row">
               <div class="field"><label for="value-karat">Karat</label>
                 <select id="value-karat" name="karat">

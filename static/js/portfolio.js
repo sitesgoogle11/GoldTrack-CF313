@@ -54,6 +54,8 @@
     document.getElementById("holding-title").textContent = id ? "Edit holding" : "Add a holding";
     const form = document.getElementById("holding-form");
     form.reset();
+    const unitSelect = document.getElementById("h-unit");
+    if (unitSelect) unitSelect.value = "";
     if (id) {
       const row = (window.__pfRows || []).find(function (r) { return r.id === id; });
       if (row) {
@@ -71,6 +73,7 @@
   document.addEventListener("DOMContentLoaded", function () {
     const form = document.getElementById("holding-form");
     if (!form) return;
+    window.gt.bindUnitPicker("h-unit", "h-weight", "h-karat");
     document.querySelectorAll("[data-add-holding]").forEach(function (b) {
       b.addEventListener("click", function () { openModal(null); });
     });

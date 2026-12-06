@@ -46,6 +46,49 @@
       </table>
     </div>
 
+
+    {% set bars = unit_rows|selectattr('group', 'equalto', 'bar')|list %}
+    {% set pounds = unit_rows|selectattr('group', 'equalto', 'pound')|list %}
+    {{ section_head('Bullion and pounds', "Standard bars and gold pounds at today's price", 'Fixed weights valued at the live gram price for their karat - pick one in the calculator or when adding a holding.') }}
+    <div class="split">
+      <div class="card">
+        <h3 style="font-size:1.05rem">Gold bars &middot; سبائك</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Unit</th><th class="num">Weight</th><th class="num">Karat</th><th class="num">Value now</th></tr></thead>
+            <tbody>
+              {% for u in bars %}
+              <tr>
+                <td>{{ u.label }}</td>
+                <td class="num">{{ '%.2f'|format(u.grams) }} g</td>
+                <td class="num"><span class="karat-pill">{{ u.karat }}K</span></td>
+                <td class="num">{{ '{:,.2f}'.format(u.value) ~ ' EGP' if u.value else '—' }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:1.05rem">Gold pounds &middot; جنيهات</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Unit</th><th class="num">Weight</th><th class="num">Karat</th><th class="num">Value now</th></tr></thead>
+            <tbody>
+              {% for u in pounds %}
+              <tr>
+                <td>{{ u.label }}</td>
+                <td class="num">{{ '%.2f'|format(u.grams) }} g</td>
+                <td class="num"><span class="karat-pill">{{ u.karat }}K</span></td>
+                <td class="num">{{ '{:,.2f}'.format(u.value) ~ ' EGP' if u.value else '—' }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
     <div class="split" style="margin-top:26px">
       <div class="card">
         <h3 style="font-size:1.05rem">Feed status</h3>
