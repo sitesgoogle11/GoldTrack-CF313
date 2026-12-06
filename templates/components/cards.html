@@ -1,0 +1,37 @@
+{% macro gold_card(karat, row, compact=false) %}
+<div class="card price-card card-hover" data-price-karat="{{ karat }}">
+  <div class="price-karat">
+    <span class="karat-pill">{{ karat }}K gold</span>
+    <span class="chip {{ 'down' if row.percentage_change < 0 else ('flat' if row.percentage_change == 0 else '') }}" data-price-chip>
+      {% if row.percentage_change > 0 %}▲{% elif row.percentage_change < 0 %}▼{% else %}•{% endif %}
+      {{ '%.2f'|format(row.percentage_change|abs) }}%
+    </span>
+  </div>
+  <div class="price-value">
+    <span data-price-value>{{ '{:,.2f}'.format(row.price) if row.price else '—' }}</span><small>EGP / gram</small>
+  </div>
+  <div class="price-meta muted small">
+    <span>Change {{ '%+.2f'|format(row.change or 0) }} EGP</span>
+    <span>·</span>
+    <span>{{ row.updated_at[:16]|replace('T', ' ') if row.updated_at else 'waiting for first update' }}</span>
+  </div>
+</div>
+{% endmacro %}
+
+{% macro stat(label, value, sub=None, id=None, tone=None) %}
+<div class="card card-flat">
+  <div class="small muted">{{ label }}</div>
+  <div style="font-size:1.45rem;font-weight:800;margin-top:6px" class="{{ tone or '' }}" {% if id %}id="{{ id }}"{% endif %}>{{ value }}</div>
+  {% if sub %}<div class="small muted">{{ sub }}</div>{% endif %}
+</div>
+{% endmacro %}
+
+{% macro section_head(eyebrow, title, sub=None) %}
+<div class="section-head">
+  <div>
+    <div class="eyebrow">{{ eyebrow }}</div>
+    <h2 style="font-size:clamp(1.5rem,3vw,2.1rem)">{{ title }}</h2>
+    {% if sub %}<p style="margin:0">{{ sub }}</p>{% endif %}
+  </div>
+</div>
+{% endmacro %}

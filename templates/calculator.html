@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% from "components/cards.html" import section_head %}
+{% block title %}Gold calculator - GoldTrack{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    {{ section_head('Calculators', 'Gold value and budget, in one place') }}
+    <div class="segmented" style="margin-bottom:20px">
+      <button class="active" data-tool-tab="value">Gold value</button>
+      <button data-tool-tab="budget">How much can I buy?</button>
+    </div>
+
+    <div data-tool-panel="value">
+      <div class="split">
+        <div class="card">
+          <h3 style="font-size:1.05rem">What is my gold worth?</h3>
+          <form id="value-form">
+            <div class="field-row">
+              <div class="field"><label for="value-karat">Karat</label>
+                <select id="value-karat" name="karat">
+                  {% for karat in karats %}<option value="{{ karat }}" {{ 'selected' if karat == 21 }}>{{ karat }}K</option>{% endfor %}
+                </select>
+              </div>
+              <div class="field"><label for="value-weight">Weight (grams)</label>
+                <input id="value-weight" type="number" step="0.01" min="0.01" value="10">
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field"><label for="value-making">Making charge (%)</label>
+                <input id="value-making" type="number" step="0.5" min="0" value="6">
+                <div class="hint">The shop's workmanship markup, if any.</div>
+              </div>
+              <div class="field"><label for="value-fees">Additional fees (EGP)</label>
+                <input id="value-fees" type="number" step="1" min="0" value="0">
+                <div class="hint">Stamping, certificate, delivery.</div>
+              </div>
+            </div>
+            <div class="form-error" id="value-error"></div>
+            <button class="btn btn-gold btn-block" type="submit">Calculate value</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3 style="font-size:1.05rem">Result</h3>
+          <div class="result-grid" id="value-result">
+            <div class="result-hero"><span>Total value</span><b id="value-total">—</b></div>
+            <div class="result-row"><span>Gold value (weight x price)</span><b id="value-gold">—</b></div>
+            <div class="result-row"><span>Making charge</span><b id="value-making-out">—</b></div>
+            <div class="result-row"><span>Additional fees</span><b id="value-fees-out">—</b></div>
+            <div class="result-row"><span>Weight</span><b id="value-weight-out">—</b></div>
+            <div class="result-row"><span>Gold pounds equivalent</span><b id="value-pound">—</b></div>
+            <div class="result-row"><span>Price used</span><b id="value-price">—</b></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div data-tool-panel="budget" style="display:none">
+      <div class="split">
+        <div class="card">
+          <h3 style="font-size:1.05rem">How much gold can I buy?</h3>
+          <form id="budget-form">
+            <div class="field-row">
+              <div class="field"><label for="budget-karat">Karat</label>
+                <select id="budget-karat" name="karat">
+                  {% for karat in karats %}<option value="{{ karat }}" {{ 'selected' if karat == 21 }}>{{ karat }}K</option>{% endfor %}
+                </select>
+              </div>
+              <div class="field"><label for="budget-amount">Budget (EGP)</label>
+                <input id="budget-amount" type="number" step="100" min="100" value="50000">
+              </div>
+            </div>
+            <div class="field"><label for="budget-making">Making charge (%)</label>
+              <input id="budget-making" type="number" step="0.5" min="0" value="6">
+              <div class="hint">Set 0 to see the raw market amount.</div>
+            </div>
+            <div class="form-error" id="budget-error"></div>
+            <button class="btn btn-gold btn-block" type="submit">Calculate grams</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3 style="font-size:1.05rem">Result</h3>
+          <div class="result-grid" id="budget-result">
+            <div class="result-hero"><span>You can buy about</span><b id="budget-grams">—</b></div>
+            <div class="result-row"><span>Before making charges</span><b id="budget-before">—</b></div>
+            <div class="result-row"><span>After making charges</span><b id="budget-after">—</b></div>
+            <div class="result-row"><span>Gold pounds equivalent</span><b id="budget-pound">—</b></div>
+            <div class="result-row"><span>Price used</span><b id="budget-price">—</b></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/calculators.js') }}"></script>{% endblock %}

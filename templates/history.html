@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "components/cards.html" import stat, section_head %}
+{% block title %}Gold price history - GoldTrack{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">History</div>
+        <h2 style="font-size:clamp(1.5rem,3vw,2.1rem)">Gold price history</h2>
+        <p style="margin:0">Built from the prices GoldTrack has actually stored, not simulated data.</p>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <select id="history-karat" style="width:auto">
+          {% for karat in karats %}<option value="{{ karat }}" {{ 'selected' if karat == karat }}>{{ karat }}K</option>{% endfor %}
+        </select>
+        <div class="segmented">
+          <button data-range="1">Today</button>
+          <button data-range="7" class="active">7 Days</button>
+          <button data-range="30">1 Month</button>
+          <button data-range="180">6 Months</button>
+          <button data-range="365">1 Year</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="chart-box"><canvas id="history-chart" data-karat="{{ karat }}" data-days="7"></canvas></div>
+    </div>
+
+    <div class="grid g4" style="margin-top:18px">
+      {{ stat('Current', '—', 'latest stored price', id='stat-current') }}
+      {{ stat('Highest', '—', 'in the selected range', id='stat-high') }}
+      {{ stat('Lowest', '—', 'in the selected range', id='stat-low') }}
+      {{ stat('Average', '—', 'in the selected range', id='stat-avg') }}
+    </div>
+    <div class="card" style="margin-top:18px">
+      <div class="result-row"><span>Change over the selected range</span><b id="stat-change">—</b></div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/charts.js') }}"></script>{% endblock %}

@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% from "components/cards.html" import gold_card, stat %}
+{% block title %}Dashboard - GoldTrack{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Dashboard</div>
+        <h2 style="font-size:clamp(1.5rem,3vw,2.1rem)">Welcome back, {{ current_user.name.split(' ')[0] }}</h2>
+        <p style="margin:0">Your gold, your alerts and today's market in one screen.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <a class="btn btn-sm" href="{{ url_for('pages.calculator') }}">Calculate gold</a>
+        <a class="btn btn-sm" href="{{ url_for('pages.portfolio') }}">Add gold</a>
+        <a class="btn btn-sm" href="{{ url_for('pages.alerts') }}">Set alert</a>
+        <a class="btn btn-sm" href="{{ url_for('pages.history') }}">View history</a>
+      </div>
+    </div>
+
+    <div class="grid g3">
+      {% for karat in karats %}{{ gold_card(karat, prices.karats[karat]) }}{% endfor %}
+    </div>
+
+    <div class="grid g4" style="margin-top:18px">
+      {{ stat('Portfolio value', '{:,.2f} EGP'.format(summary.value), summary.count ~ ' holdings') }}
+      {{ stat('Invested', '{:,.2f} EGP'.format(summary.investment), 'purchase price + fees') }}
+      {{ stat('Profit / loss', '%+.2f EGP'|format(summary.profit), '%+.2f%%'|format(summary.pct), tone='up' if summary.profit >= 0 else 'down') }}
+      {{ stat('Total grams', '%.2f g'|format(summary.grams), 'across all karats') }}
+    </div>
+
+    <div class="split" style="margin-top:18px">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <h3 style="font-size:1.05rem;margin:0">21K last 7 days</h3>
+          <a class="btn btn-sm" href="{{ url_for('pages.history') }}">Full history</a>
+        </div>
+        <div class="chart-box sm"><canvas id="mini-chart"></canvas></div>
+        <div class="result-grid" style="margin-top:14px">
+          <div class="result-row"><span>Weekly change</span><b class="{{ 'up' if history.stats and history.stats.change_pct >= 0 else 'down' }}">{{ '%+.2f'|format(history.stats.change_pct) ~ '%' if history.stats else '—' }}</b></div>
+          <div class="result-row"><span>30-day average</span><b>{{ '{:,.2f} EGP'.format(analysis.month.avg) if analysis.month else '—' }}</b></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:1.05rem">Active alerts</h3>
+        {% if alerts %}
+          {% for a in alerts %}
+            <div class="result-row" style="margin-bottom:8px">
+              <span>{{ a.karat }}K {{ 'above' if a.condition == 'above' else 'below' }} {{ '{:,.0f}'.format(a.target) }} EGP</span>
+              <b class="small"><span class="status {{ a.status }}"><span class="dot"></span>{{ a.status }}</span></b>
+            </div>
+          {% endfor %}
+        {% else %}
+          <p class="small">No active alerts. <a class="gold-text" href="{{ url_for('pages.alerts') }}">Create one</a> and GoldTrack will watch the price for you.</p>
+        {% endif %}
+        <h3 style="font-size:1.05rem;margin-top:18px">Notifications</h3>
+        {% if notifications %}
+          {% for n in notifications %}
+            <div class="notif {{ '' if n.is_read else 'unread' }}">
+              <b>{{ n.title }}</b><span>{{ n.message }}</span>
+            </div>
+          {% endfor %}
+        {% else %}
+          <p class="small">Nothing yet. Price moves, alert hits and portfolio changes show up here.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <h3 style="font-size:1.05rem">My holdings</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Karat</th><th class="num">Weight</th><th class="num">Buy price</th><th class="num">Value</th><th class="num">Profit</th></tr></thead>
+          <tbody>
+            {% for r in summary.rows %}
+            <tr>
+              <td><span class="karat-pill">{{ r.karat }}K</span></td>
+              <td class="num">{{ '%.2f'|format(r.weight) }} g</td>
+              <td class="num">{{ '{:,.2f}'.format(r.purchase_price) }} EGP</td>
+              <td class="num">{{ '{:,.2f}'.format(r.value) if r.value is not none else '—' }}</td>
+              <td class="num {{ 'up' if (r.profit or 0) >= 0 else 'down' }}">{{ '%+.2f'|format(r.profit) if r.profit is not none else '—' }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="muted">No holdings yet. <a class="gold-text" href="{{ url_for('pages.portfolio') }}">Add your first piece</a>.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/charts.js') }}"></script>{% endblock %}

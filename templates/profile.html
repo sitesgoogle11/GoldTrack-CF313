@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}My profile - GoldTrack{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:640px">
+    <div class="card">
+      <div class="eyebrow">Profile</div>
+      <h2 style="font-size:1.5rem">Your account</h2>
+      <form method="post" enctype="multipart/form-data">
+        <div class="field"><label for="name">Name</label><input id="name" name="name" value="{{ current_user.name }}" required></div>
+        <div class="field"><label for="email">Email</label><input id="email" value="{{ current_user.email }}" disabled></div>
+        <div class="field"><label for="avatar">Profile picture</label><input id="avatar" name="avatar" type="file" accept="image/*">
+          <div class="hint">PNG, JPG or WEBP up to 2 MB.</div>
+        </div>
+        <button class="btn btn-gold" type="submit">Save changes</button>
+      </form>
+      <div class="grid g2" style="margin-top:20px">
+        <div class="result-row"><span>Member since</span><b class="small">{{ current_user.created_at.strftime('%d %b %Y') }}</b></div>
+        <div class="result-row"><span>Holdings</span><b>{{ summary.count }}</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

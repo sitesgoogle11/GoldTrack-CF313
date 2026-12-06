@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% from "components/cards.html" import stat %}
+{% block title %}Admin - GoldTrack{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Admin</div>
+        <h2 style="font-size:clamp(1.5rem,3vw,2.1rem)">System control</h2>
+        <p style="margin:0">Users, prices, alerts and the health of the price feed.</p>
+      </div>
+      <button class="btn btn-sm btn-gold" id="admin-refresh">Refresh from provider</button>
+    </div>
+
+    <div class="grid g4">
+      {{ stat('Users', stats.users, stats.active_users ~ ' active') }}
+      {{ stat('Portfolio entries', stats.holdings, 'across all users') }}
+      {{ stat('Alerts', stats.alerts, stats.triggered ~ ' triggered') }}
+      {{ stat('Provider status', ('OK' if status.ok else ('Failing' if status.ok is sameas false else 'Idle')), status.provider or 'no provider yet', tone='up' if status.ok else 'down') }}
+    </div>
+
+    <div class="split" style="margin-top:18px">
+      <div class="card">
+        <h3 style="font-size:1.05rem">Users</h3>
+        <input id="user-search" placeholder="Search by name or email" style="margin-bottom:12px">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Name</th><th>Email</th><th>Joined</th><th>Status</th><th>Role</th><th class="num">Actions</th></tr></thead>
+            <tbody id="users-body">
+              {% for u in users %}
+              <tr>
+                <td>{{ u.name }}</td><td>{{ u.email }}</td><td>{{ u.created_at[:10] }}</td>
+                <td><span class="status {{ 'active' if u.active else 'disabled' }}"><span class="dot"></span>{{ 'active' if u.active else 'disabled' }}</span></td>
+                <td>{% if u.is_admin %}<span class="status triggered">admin</span>{% else %}—{% endif %}</td>
+                <td class="num"><button class="btn btn-sm" data-toggle="{{ u.id }}">{{ 'Disable' if u.active else 'Enable' }}</button>
+                  <button class="btn btn-sm btn-danger" data-del="{{ u.id }}">Delete</button></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <h3 style="font-size:1.05rem">Manual price</h3>
+          <p class="small">If the provider is down, enter the 24K price and GoldTrack derives 21K and 18K from it.</p>
+          <form id="price-form">
+            <div class="field"><label for="price_24k">24K price per gram (EGP)</label>
+              <input id="price_24k" name="price_24k" type="number" step="0.01" min="100"
+                     value="{{ prices.karats[24].price if prices.karats[24].price else 6000 }}">
+            </div>
+            <button class="btn btn-gold btn-block" type="submit">Save manual price</button>
+          </form>
+        </div>
+        <div class="card" style="margin-top:18px">
+          <h3 style="font-size:1.05rem">System</h3>
+          <div class="result-grid">
+            <div class="result-row"><span>Database</span><b>connected</b></div>
+            <div class="result-row"><span>Stored ticks</span><b>{{ status.ticks }}</b></div>
+            <div class="result-row"><span>Daily closes</span><b>{{ status.daily_closes }}</b></div>
+            <div class="result-row"><span>Last success</span><b class="small">{{ status.last_ok[:19]|replace('T',' ') if status.last_ok else '—' }}</b></div>
+            <div class="result-row"><span>Last error</span><b class="small {{ 'down' if status.last_error }}">{{ status.last_error or 'none' }}</b></div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:18px">
+          <h3 style="font-size:1.05rem">Admin log</h3>
+          {% for l in logs %}
+            <div class="result-row" style="margin-bottom:6px"><span>{{ l.action }}</span><b class="small">{{ l.target or '' }} · {{ l.at[:16]|replace('T',' ') }}</b></div>
+          {% else %}
+            <p class="small">No admin actions yet.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/admin.js') }}"></script>{% endblock %}

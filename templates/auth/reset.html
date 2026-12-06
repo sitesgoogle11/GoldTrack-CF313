@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Choose a new password - GoldTrack{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:460px">
+    <div class="card">
+      <h2 style="font-size:1.5rem">Choose a new password</h2>
+      <form method="post">
+        <div class="field"><label for="password">New password</label><input id="password" name="password" type="password" minlength="8" required></div>
+        <button class="btn btn-gold btn-block" type="submit">Update password</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

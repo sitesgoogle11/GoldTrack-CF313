@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} - GoldTrack{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container center" style="max-width:560px">
+    <div class="eyebrow">Error {{ code }}</div>
+    <h1 style="font-size:2.4rem">{{ message }}</h1>
+    <p>The link may be old, or the page may have moved. Your prices and portfolio are untouched.</p>
+    <a class="btn btn-gold" href="{{ url_for('pages.index') }}">Back to the home page</a>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% from "components/cards.html" import stat, section_head %}
+{% block title %}Market analysis - GoldTrack{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">AI-based market analysis</div>
+        <h2 style="font-size:clamp(1.5rem,3vw,2.1rem)">{{ karat }}K gold, in plain numbers</h2>
+        <p style="margin:0">Computed from stored prices. No forecasts, no guarantees.</p>
+      </div>
+      <div class="segmented">
+        {% for k in karats %}<a class="btn btn-sm {{ 'btn-gold' if k == karat }}" href="{{ url_for('pages.analysis_page', karat=k) }}">{{ k }}K</a>{% endfor %}
+      </div>
+    </div>
+
+    <div class="grid g4">
+      {{ stat('Current price', '{:,.2f} EGP'.format(analysis.current) if analysis.current else '—', 'per gram') }}
+      {{ stat('Daily change', ('%+.2f'|format(analysis.day.change_pct) ~ '%') if analysis.day else '—', 'vs yesterday', tone='up' if analysis.day and analysis.day.change_pct >= 0 else 'down') }}
+      {{ stat('Weekly change', ('%+.2f'|format(analysis.week.change_pct) ~ '%') if analysis.week else '—', 'last 7 days', tone='up' if analysis.week and analysis.week.change_pct >= 0 else 'down') }}
+      {{ stat('Monthly change', ('%+.2f'|format(analysis.month.change_pct) ~ '%') if analysis.month else '—', 'last 30 days', tone='up' if analysis.month and analysis.month.change_pct >= 0 else 'down') }}
+    </div>
+
+    <div class="split" style="margin-top:18px">
+      <div class="card">
+        <h3 style="font-size:1.05rem">What the numbers say</h3>
+        <ul style="margin:0;padding-left:18px;color:var(--muted);font-size:.92rem;line-height:1.9">
+          {% for line in analysis.statements %}<li>{{ line }}</li>{% endfor %}
+        </ul>
+        <p class="disclaimer" style="margin-top:16px">AI-based market analysis. This analysis is informational and is not financial advice.</p>
+      </div>
+      <div class="card">
+        <h3 style="font-size:1.05rem">Range and volatility</h3>
+        <div class="result-grid">
+          <div class="result-row"><span>30-day high</span><b>{{ '{:,.2f} EGP'.format(analysis.month.high) if analysis.month else '—' }}</b></div>
+          <div class="result-row"><span>30-day low</span><b>{{ '{:,.2f} EGP'.format(analysis.month.low) if analysis.month else '—' }}</b></div>
+          <div class="result-row"><span>30-day average</span><b>{{ '{:,.2f} EGP'.format(analysis.month.avg) if analysis.month else '—' }}</b></div>
+          <div class="result-row"><span>Volatility indicator</span><b>{{ analysis.volatility_label if analysis.volatility_label else '—' }}{% if analysis.volatility_pct %} ({{ '%.1f'|format(analysis.volatility_pct) }}%){% endif %}</b></div>
+          <div class="result-row"><span>vs 30-day average</span><b class="{{ 'up' if analysis.vs_avg_pct and analysis.vs_avg_pct >= 0 else 'down' }}">{{ '%+.2f'|format(analysis.vs_avg_pct) ~ '%' if analysis.vs_avg_pct is defined and analysis.vs_avg_pct is not none else '—' }}</b></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

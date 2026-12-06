@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% from "components/cards.html" import section_head %}
+{% block title %}Price alerts - GoldTrack{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    {{ section_head('Price alerts', 'Tell us the price. We will watch it.', 'The scheduler checks your targets after every price update and creates a notification when one is hit.') }}
+    <div class="split">
+      <div class="card">
+        <h3 style="font-size:1.05rem">New alert</h3>
+        <form id="alert-form">
+          <div class="field-row">
+            <div class="field"><label for="a-karat">Karat</label>
+              <select id="a-karat" name="karat">
+                {% for karat in karats %}<option value="{{ karat }}" {{ 'selected' if karat == 21 }}>{{ karat }}K</option>{% endfor %}
+              </select>
+            </div>
+            <div class="field"><label for="a-target">Target price (EGP / gram)</label>
+              <input id="a-target" name="target" type="number" step="1" min="1" value="{{ (prices.karats[21].price * 1.05)|round|int if prices.karats[21].price else 7000 }}">
+            </div>
+          </div>
+          <div class="field"><label for="a-condition">Notify me when the price</label>
+            <select id="a-condition" name="condition">
+              <option value="above">goes above the target</option>
+              <option value="below">drops below the target</option>
+            </select>
+          </div>
+          <div class="form-error" id="alert-error"></div>
+          <button class="btn btn-gold btn-block" type="submit">Create alert</button>
+        </form>
+        <p class="hint">Current 21K price: {{ '{:,.2f}'.format(prices.karats[21].price) if prices.karats[21].price else '—' }} EGP per gram.</p>
+      </div>
+      <div class="card">
+        <h3 style="font-size:1.05rem">How alerts work</h3>
+        <div class="steps">
+          <div class="step"><span class="step-num">1</span><div><b>Every update is checked</b><p class="small">After each fetch, active alerts are compared with the new price for their karat.</p></div></div>
+          <div class="step"><span class="step-num">2</span><div><b>A hit creates a notification</b><p class="small">The alert becomes "triggered" and a notification appears in your dashboard and the bell menu.</p></div></div>
+          <div class="step"><span class="step-num">3</span><div><b>You stay in control</b><p class="small">Disable, re-enable or delete any alert at any time.</p></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-wrap" style="margin-top:24px">
+      <table>
+        <thead><tr><th>Karat</th><th class="num">Target</th><th>Condition</th><th>Status</th><th>Created</th><th class="num">Actions</th></tr></thead>
+        <tbody id="alerts-body">
+          {% for a in alerts %}
+          <tr>
+            <td><span class="karat-pill">{{ a.karat }}K</span></td>
+            <td class="num">{{ '{:,.2f}'.format(a.target) }} EGP</td>
+            <td>{{ 'Goes above' if a.condition == 'above' else 'Drops below' }}</td>
+            <td><span class="status {{ a.status }}"><span class="dot"></span>{{ a.status }}</span></td>
+            <td>{{ a.created_at[:10] }}</td>
+            <td class="num"><button class="btn btn-sm" data-toggle="{{ a.id }}" data-status="{{ a.status }}">{{ 'Enable' if a.status == 'disabled' else 'Disable' }}</button>
+              <button class="btn btn-sm btn-danger" data-remove="{{ a.id }}">Delete</button></td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" class="muted">No alerts yet. Create one and we will notify you when the price hits it.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/alerts.js') }}"></script>{% endblock %}

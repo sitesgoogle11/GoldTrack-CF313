@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Log in - GoldTrack{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:460px">
+    <div class="card">
+      <div class="eyebrow">Welcome back</div>
+      <h2 style="font-size:1.6rem">Log in to GoldTrack</h2>
+      <form method="post">
+        <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" required autocomplete="email"></div>
+        <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" required autocomplete="current-password"></div>
+        <label style="display:flex;gap:8px;align-items:center;color:var(--muted);font-weight:500">
+          <input type="checkbox" name="remember" style="width:auto"> Remember me
+        </label>
+        <button class="btn btn-gold btn-block" style="margin-top:14px" type="submit">Log in</button>
+      </form>
+      <p class="small" style="margin-top:14px">
+        <a class="gold-text" href="{{ url_for('auth.forgot_password') }}">Forgot password?</a> ·
+        <a class="gold-text" href="{{ url_for('auth.register') }}">Create an account</a>
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}

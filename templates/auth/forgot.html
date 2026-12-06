@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Reset password - GoldTrack{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:460px">
+    <div class="card">
+      <h2 style="font-size:1.5rem">Forgot your password?</h2>
+      <p class="small">Enter your email and we will create a reset link.</p>
+      <form method="post">
+        <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" required></div>
+        <button class="btn btn-gold btn-block" type="submit">Create reset link</button>
+      </form>
+      {% if link %}
+        <div class="card card-flat" style="margin-top:16px">
+          <div class="small muted">No mail server is configured in this environment, so the link is shown here (and logged on the server):</div>
+          <a class="gold-text small" href="{{ link }}">{{ link }}</a>
+        </div>
+      {% endif %}
+      <p class="small" style="margin-top:14px"><a class="gold-text" href="{{ url_for('auth.login') }}">Back to login</a></p>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% from "components/cards.html" import gold_card, stat, section_head %}
+{% block title %}Gold prices in Egypt - GoldTrack{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    {{ section_head('Live prices', 'Egyptian gold prices per gram', 'Fetched from the price provider and stored with every update. Nothing on this page is hardcoded.') }}
+    <div class="grid g3">
+      {% for karat in karats %}{{ gold_card(karat, prices.karats[karat]) }}{% endfor %}
+    </div>
+
+    <div class="grid g4" style="margin-top:18px">
+      {{ stat('Gold pound', '{:,.2f} EGP'.format(prices.gold_pound) if prices.gold_pound else '—', '8 g of 21K') }}
+      {{ stat('Ounce', '{:,.2f} EGP'.format(prices.ounce_egp) if prices.ounce_egp else '—', '31.1035 g of 24K') }}
+      {{ stat('USD / EGP', '{:,.2f}'.format(prices.egp_rate) if prices.egp_rate else '—', 'used for the conversion') }}
+      {{ stat('Provider', prices.provider or '—', 'last update ' ~ (prices.updated_at[:16]|replace('T',' ') if prices.updated_at else '—')) }}
+    </div>
+
+    <div class="table-wrap" style="margin-top:26px">
+      <table>
+        <thead>
+          <tr>
+            <th>Karat</th>
+            <th class="num">Price / gram</th>
+            <th class="num">Daily change</th>
+            <th class="num">Daily %</th>
+            <th class="num">30-day high</th>
+            <th class="num">30-day low</th>
+            <th class="num">30-day average</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for karat in karats %}
+          {% set row = rows[karat] %}
+          <tr>
+            <td><span class="karat-pill">{{ karat }}K</span></td>
+            <td class="num">{{ '{:,.2f}'.format(row.price) if row.price else '—' }} EGP</td>
+            <td class="num {{ 'up' if row.day.change >= 0 else 'down' }}">{{ '%+.2f'|format(row.day.change) }} EGP</td>
+            <td class="num {{ 'up' if row.day.pct >= 0 else 'down' }}">{{ '%+.2f'|format(row.day.pct) }}%</td>
+            <td class="num">{{ '{:,.2f}'.format(row.month.high) if row.month else '—' }}</td>
+            <td class="num">{{ '{:,.2f}'.format(row.month.low) if row.month else '—' }}</td>
+            <td class="num">{{ '{:,.2f}'.format(row.month.avg) if row.month else '—' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="split" style="margin-top:26px">
+      <div class="card">
+        <h3 style="font-size:1.05rem">Feed status</h3>
+        <div class="result-grid">
+          <div class="result-row"><span>Provider</span><b>{{ status.provider or 'not called yet' }}</b></div>
+          <div class="result-row"><span>Last successful update</span><b>{{ status.last_ok[:19]|replace('T',' ') if status.last_ok else '—' }}</b></div>
+          <div class="result-row"><span>Stored ticks</span><b>{{ status.ticks }}</b></div>
+          <div class="result-row"><span>Daily closes</span><b>{{ status.daily_closes }}</b></div>
+          {% if status.last_error %}<div class="result-row"><span>Last error</span><b class="down small">{{ status.last_error }}</b></div>{% endif %}
+        </div>
+        <button class="btn btn-gold btn-block" style="margin-top:14px" data-refresh-prices>Refresh price now</button>
+        <p class="hint">The scheduler also refreshes every few minutes in the background.</p>
+      </div>
+      <div class="card">
+        <h3 style="font-size:1.05rem">What moves these numbers</h3>
+        <p class="small">The ounce price in USD comes from the provider. GoldTrack multiplies it by the USD/EGP rate, divides by 31.1035 for a gram, and derives 21K and 18K from the 24K price.</p>
+        <div class="result-row"><span>24K per gram</span><b>{{ '{:,.2f}'.format(prices.karats[24].price) if prices.karats[24].price else '—' }} EGP</b></div>
+        <div class="result-row" style="margin-top:8px"><span>21K per gram</span><b>{{ '{:,.2f}'.format(prices.karats[21].price) if prices.karats[21].price else '—' }} EGP</b></div>
+        <div class="result-row" style="margin-top:8px"><span>18K per gram</span><b>{{ '{:,.2f}'.format(prices.karats[18].price) if prices.karats[18].price else '—' }} EGP</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

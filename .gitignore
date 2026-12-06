@@ -1,0 +1,22 @@
+# secrets and local state
+.env
+instance/
+*.db
+*.sqlite3
+
+# python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+env/
+.pytest_cache/
+
+# editors / os
+.vscode/
+.idea/
+.DS_Store
+
+# uploads created at runtime
+static/uploads/*
+!static/uploads/.gitkeep

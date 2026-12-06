@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+{% from "components/cards.html" import gold_card, stat, section_head %}
+{% block title %}GoldTrack - Track gold. Calculate value. Make better decisions.{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <div class="split">
+      <div class="reveal">
+        <div class="eyebrow">Live Egyptian gold market</div>
+        <h1>Track Gold. Calculate Value. Make Better Decisions.</h1>
+        <p class="lead">Real-time Egyptian gold prices, smart calculators, historical charts, and personal gold tracking, all in one place.</p>
+        <div class="hero-actions">
+          <a class="btn btn-gold" href="{{ url_for('pages.gold_prices') }}">View Gold Prices</a>
+          <a class="btn" href="{{ url_for('pages.calculator') }}">Calculate Gold Value</a>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat"><b>{{ '{:,.2f}'.format(prices.gold_pound) if prices.gold_pound else '—' }}</b><span>Gold pound (EGP)</span></div>
+          <div class="hero-stat"><b>{{ '{:,.2f}'.format(prices.ounce_egp) if prices.ounce_egp else '—' }}</b><span>Ounce (EGP)</span></div>
+          <div class="hero-stat"><b>{{ prices.provider or 'live feed' }}</b><span>Price source</span></div>
+        </div>
+      </div>
+      <div class="card reveal">
+        <div class="small muted" style="margin-bottom:10px">21K · last 7 days</div>
+        <div class="chart-box sm"><canvas id="mini-chart"></canvas></div>
+        <div class="glow-line"></div>
+        <div class="price-meta" style="margin-top:12px">
+          <span class="muted small">Last update</span>
+          <span class="small" data-last-update>{{ prices.updated_at[:16]|replace('T',' ') if prices.updated_at else '—' }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="prices">
+  <div class="container">
+    {{ section_head('Live prices', 'Today in the Egyptian market', 'Every card reads from the same price service, so a new fetch updates the whole app.') }}
+    <div class="grid g3">
+      {% for karat in karats %}
+        {{ gold_card(karat, prices.karats[karat]) }}
+      {% endfor %}
+    </div>
+    <div class="grid g3" style="margin-top:18px">
+      {{ stat('Gold pound (8 g of 21K)', '{:,.2f} EGP'.format(prices.gold_pound) if prices.gold_pound else '—') }}
+      {{ stat('Ounce (31.1035 g of 24K)', '{:,.2f} EGP'.format(prices.ounce_egp) if prices.ounce_egp else '—') }}
+      {{ stat('USD / EGP', '{:,.2f}'.format(prices.egp_rate) if prices.egp_rate else 'market rate') }}
+    </div>
+  </div>
+</section>
+
+<section class="section" id="calculator">
+  <div class="container">
+    <div class="split">
+      <div>
+        {{ section_head('Calculator', 'Know what your gold is worth before you walk into the shop') }}
+        <p>Enter the weight and karat. GoldTrack applies the live price, adds any making charge and fees, and shows the total in EGP.</p>
+        <div class="steps" style="margin-top:22px">
+          <div class="step"><span class="step-num">1</span><div><b>Pick the karat</b><p class="small">24K, 21K or 18K, each priced from the same ounce price.</p></div></div>
+          <div class="step"><span class="step-num">2</span><div><b>Add the weight</b><p class="small">Grams, or the equivalent in gold pounds for 21K pieces.</p></div></div>
+          <div class="step"><span class="step-num">3</span><div><b>See the total</b><p class="small">Gold value plus making charge and fees, with nothing hidden.</p></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:1.05rem">Quick estimate</h3>
+        <form id="value-form">
+          <div class="field-row">
+            <div class="field">
+              <label for="value-karat">Karat</label>
+              <select id="value-karat" name="karat">
+                {% for karat in karats %}<option value="{{ karat }}" {{ 'selected' if karat == 21 }}>{{ karat }}K</option>{% endfor %}
+              </select>
+            </div>
+            <div class="field">
+              <label for="value-weight">Weight (g)</label>
+              <input id="value-weight" name="weight" type="number" step="0.01" min="0.01" value="10">
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="value-making">Making charge (%)</label>
+              <input id="value-making" name="making_pct" type="number" step="0.5" min="0" value="6">
+            </div>
+            <div class="field">
+              <label for="value-fees">Extra fees (EGP)</label>
+              <input id="value-fees" name="fees" type="number" step="1" min="0" value="0">
+            </div>
+          </div>
+          <div class="form-error" id="value-error"></div>
+          <button class="btn btn-gold btn-block" type="submit">Calculate</button>
+        </form>
+        <div class="result-grid" id="value-result" style="display:none;margin-top:16px">
+          <div class="result-hero"><span>Total value</span><b id="value-total">—</b></div>
+          <div class="result-row"><span>Gold value</span><b id="value-gold">—</b></div>
+          <div class="result-row"><span>Making charge</span><b id="value-making-out">—</b></div>
+          <div class="result-row"><span>Fees</span><b id="value-fees-out">—</b></div>
+          <div class="result-row"><span>Weight</span><b id="value-weight-out">—</b></div>
+          <div class="result-row"><span>Price used</span><b id="value-price">—</b></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="why">
+  <div class="container">
+    {{ section_head('Why GoldTrack', 'Built around one honest price', 'No hardcoded numbers, no guessing. One service fetches the market and everything else reads from it.') }}
+    <div class="grid g3">
+      <div class="card card-hover"><div class="feature-icon">📈</div><h3 style="font-size:1.05rem">Live market feed</h3><p class="small">Prices refresh every five minutes and are stored, so history builds itself from real data.</p></div>
+      <div class="card card-hover"><div class="feature-icon">🧮</div><h3 style="font-size:1.05rem">Three calculators</h3><p class="small">Gold value, budget to grams, and profit or loss on a purchase you already made.</p></div>
+      <div class="card card-hover"><div class="feature-icon">💼</div><h3 style="font-size:1.05rem">Personal portfolio</h3><p class="small">Track each piece you own and see the total value, invested amount and profit move with the market.</p></div>
+      <div class="card card-hover"><div class="feature-icon">🔔</div><h3 style="font-size:1.05rem">Price alerts</h3><p class="small">Set a target for any karat and get a notification the moment the market reaches it.</p></div>
+      <div class="card card-hover"><div class="feature-icon">🕯️</div><h3 style="font-size:1.05rem">History and analysis</h3><p class="small">Charts for a day, a week, a month or a year, with plain-language market statements.</p></div>
+      <div class="card card-hover"><div class="feature-icon">🛡️</div><h3 style="font-size:1.05rem">Keeps working offline</h3><p class="small">If the feed fails, the last valid price stays and the app says so instead of crashing.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="how">
+  <div class="container">
+    <div class="split">
+      <div class="card">
+        <div class="eyebrow">How it works</div>
+        <h2 style="font-size:1.5rem">From the market to your dashboard</h2>
+        <div class="steps" style="margin-top:18px">
+          <div class="step"><span class="step-num">1</span><div><b>The service fetches XAU and the USD rate</b><p class="small">One provider call returns the ounce price; the app converts it to a 24K gram price and derives 21K and 18K.</p></div></div>
+          <div class="step"><span class="step-num">2</span><div><b>Every fetch is stored</b><p class="small">Each tick keeps its change and percentage change, so charts and cards never recalculate history by hand.</p></div></div>
+          <div class="step"><span class="step-num">3</span><div><b>Alerts and notifications run after each update</b><p class="small">Your targets are checked against the new price and you see the result inside the app.</p></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="eyebrow">Portfolio preview</div>
+        <h2 style="font-size:1.5rem">Your gold, valued live</h2>
+        {% if summary and summary.count %}
+          <div class="result-grid" style="margin-top:14px">
+            <div class="result-row"><span>Total value</span><b>{{ '{:,.2f} EGP'.format(summary.value) }}</b></div>
+            <div class="result-row"><span>Invested</span><b>{{ '{:,.2f} EGP'.format(summary.investment) }}</b></div>
+            <div class="result-row"><span>Profit / loss</span><b class="{{ 'up' if summary.profit >= 0 else 'down' }}">{{ '%+.2f'|format(summary.profit) }} EGP</b></div>
+            <div class="result-row"><span>Total grams</span><b>{{ '%.2f'|format(summary.grams) }} g</b></div>
+          </div>
+          <a class="btn btn-block" style="margin-top:14px" href="{{ url_for('pages.portfolio') }}">Open my portfolio</a>
+        {% else %}
+          <p class="small" style="margin-top:12px">Add the pieces you own and GoldTrack values them against the live price, with profit and loss per item and in total.</p>
+          <a class="btn btn-gold btn-block" href="{{ url_for('auth.register') if not current_user.is_authenticated else url_for('pages.portfolio') }}">Start tracking my gold</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="alerts-feature">
+  <div class="container">
+    <div class="card" style="display:flex;gap:26px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+      <div>
+        <div class="eyebrow">Price alerts</div>
+        <h2 style="font-size:1.6rem;margin-bottom:6px">Tell GoldTrack your target. It watches the market for you.</h2>
+        <p class="small" style="margin:0">21K at 7,000 EGP? A notification lands in your dashboard the moment the price gets there.</p>
+      </div>
+      <a class="btn btn-gold" href="{{ url_for('pages.alerts') }}">Set an alert</a>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="about">
+  <div class="container">
+    <div class="split">
+      <div>
+        <div class="eyebrow">About</div>
+        <h2 style="font-size:1.6rem">A market tool, not a tip sheet</h2>
+        <p>GoldTrack shows what the market is doing and what your gold is worth today. It does not predict prices, and it never claims a guaranteed return.</p>
+        <p class="disclaimer">Any market analysis on this site is informational and is not financial advice.</p>
+      </div>
+      <div class="card" id="privacy">
+        <h3 style="font-size:1.05rem">Privacy and terms</h3>
+        <p class="small">We store the account details you give us and the holdings you add, so the dashboard can calculate your portfolio. Passwords are hashed, sessions are HttpOnly cookies, and API keys stay on the server in environment variables.</p>
+        <p class="small" style="margin:0" id="terms">By using GoldTrack you accept that prices are indicative and may differ from a shop's quote at the counter.</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/calculators.js') }}"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}
