@@ -13,7 +13,7 @@
       {{ stat('Gold pound', '{:,.2f} EGP'.format(prices.gold_pound) if prices.gold_pound else '—', '8 g of 21K') }}
       {{ stat('Ounce', '{:,.2f} EGP'.format(prices.ounce_egp) if prices.ounce_egp else '—', '31.1035 g of 24K') }}
       {{ stat('USD / EGP', '{:,.2f}'.format(prices.egp_rate) if prices.egp_rate else '—', 'used for the conversion') }}
-      {{ stat('Provider', prices.provider or '—', 'last update ' ~ (prices.updated_at[:16]|replace('T',' ') if prices.updated_at else '—')) }}
+      {{ stat('Provider', prices.provider or '—', 'last update ' ~ (prices.updated_at|localdt if prices.updated_at else '—')) }}
     </div>
 
     <div class="table-wrap" style="margin-top:26px">
@@ -94,7 +94,7 @@
         <h3 style="font-size:1.05rem">Feed status</h3>
         <div class="result-grid">
           <div class="result-row"><span>Provider</span><b>{{ status.provider or 'not called yet' }}</b></div>
-          <div class="result-row"><span>Last successful update</span><b>{{ status.last_ok[:19]|replace('T',' ') if status.last_ok else '—' }}</b></div>
+          <div class="result-row"><span>Last successful update</span><b>{{ status.last_ok|localdt('%Y-%m-%d %H:%M:%S') if status.last_ok else '—' }}</b></div>
           <div class="result-row"><span>Stored ticks</span><b>{{ status.ticks }}</b></div>
           <div class="result-row"><span>Daily closes</span><b>{{ status.daily_closes }}</b></div>
           {% if status.last_error %}<div class="result-row"><span>Last error</span><b class="down small">{{ status.last_error }}</b></div>{% endif %}

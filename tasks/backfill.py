@@ -31,18 +31,26 @@ def backfill(days: int = 365, with_intraday: bool = True) -> dict:
     rate = gold_service.usd_egp()
     inserted_daily = 0
 
-    for when, usd_oz in _series("1y", "1d"):
+    # One read of what is already stored, then a single flush. A lookup per row
+    # costs a network round trip each time and made this command time out on a
+    # hosted database.
+    stored = {(row.karat, row.date): row for row in HistoricalPrice.query.all()}
+    series = _series("1y", "1d")
+    print(f"history: {len(series)} daily closes from the provider", flush=True)
+
+    for when, usd_oz in series:
         p24 = usd_oz / OUNCE_GRAMS * rate
         for karat in KARATS:
             price = round(p24 * karat / 24, 2)
             day = when.date()
-            exists = HistoricalPrice.query.filter_by(karat=karat, date=day).first()
+            exists = stored.get((karat, day))
             if exists:
                 exists.price_per_gram = price
             else:
                 db.session.add(HistoricalPrice(karat=karat, price_per_gram=price, date=day, source="backfill"))
                 inserted_daily += 1
     db.session.commit()
+    print(f"history: {inserted_daily} new rows stored", flush=True)
 
     ticks = 0
     if with_intraday:
@@ -59,5 +67,6 @@ def backfill(days: int = 365, with_intraday: bool = True) -> dict:
             db.session.commit()
         except Exception:  # noqa: BLE001
             db.session.rollback()
+        print(f"history: {ticks} intraday ticks stored", flush=True)
 
     return {"daily_rows": inserted_daily, "ticks": ticks, "egp_rate": rate}

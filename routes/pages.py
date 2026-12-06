@@ -8,10 +8,16 @@ from models import Alert, Notification
 from services.analysis import analyse
 from services.gold import gold_service
 from services.portfolio import summarise
+from utils.timefmt import localdt
 from utils.units import STANDARD_UNITS, UNIT_GROUPS, units_with_values
 from utils.validation import to_int
 
 pages_bp = Blueprint("pages", __name__)
+
+
+@pages_bp.app_template_filter("localdt")
+def _localdt(value, fmt="%Y-%m-%d %H:%M"):
+    return localdt(value, fmt)
 
 
 @pages_bp.app_context_processor

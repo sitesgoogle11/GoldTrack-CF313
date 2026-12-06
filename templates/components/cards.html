@@ -13,7 +13,7 @@
   <div class="price-meta muted small">
     <span>Change {{ '%+.2f'|format(row.change or 0) }} EGP</span>
     <span>·</span>
-    <span>{{ row.updated_at[:16]|replace('T', ' ') if row.updated_at else 'waiting for first update' }}</span>
+    <span>{{ row.updated_at|localdt if row.updated_at else 'waiting for first update' }}</span>
   </div>
 </div>
 {% endmacro %}
