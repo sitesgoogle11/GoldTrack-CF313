@@ -6,6 +6,12 @@ Live 24K / 21K / 18K prices in EGP, three calculators (gold value, budget to gra
 
 Flask + SQLAlchemy + vanilla JS + Chart.js. Dark and light themes, responsive from phone to desktop.
 
+## Live demo
+
+**https://goldtrack-two.vercel.app** - the app is running there right now.
+
+It is deployed on Vercel with a Neon Postgres database. The hosted copy has no background worker, so prices refresh when the page is opened or when you press **Refresh price now**; the scheduler described further down runs only when you host it yourself.
+
 ## Project idea
 
 Gold is the savings instrument most Egyptian households actually hold, but the numbers people use come from a shop's chalkboard. GoldTrack keeps one honest price: a single service fetches the market, converts it to an EGP gram price, and every card, calculator, chart, portfolio valuation and alert reads from that same stored price. Change the feed and the whole app changes with it.
