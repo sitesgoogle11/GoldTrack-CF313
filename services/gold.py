@@ -268,10 +268,16 @@ class GoldPriceService:
             row.source if row else "", None)
 
     def status(self) -> dict:
+        # The in-memory state only lives as long as the process, so on a
+        # serverless host a fresh instance would otherwise report "not called
+        # yet" next to real prices. Fall back to the last stored tick.
+        last_row = (GoldPrice.query.order_by(GoldPrice.updated_at.desc(), GoldPrice.id.desc()).first())
+        last_ok = self.state["last_ok"] or (last_row.updated_at if last_row else None)
+        provider = self.state["provider"] or self._last_source()
         return {
-            "ok": self.state["ok"],
-            "provider": self.state["provider"],
-            "last_ok": self.state["last_ok"].isoformat() + "Z" if self.state["last_ok"] else None,
+            "ok": self.state["ok"] if self.state["ok"] is not None else bool(last_row),
+            "provider": provider,
+            "last_ok": last_ok.isoformat() + "Z" if last_ok else None,
             "last_error": self.state["last_error"],
             "last_attempt": self.state["last_attempt"].isoformat() + "Z" if self.state["last_attempt"] else None,
             "ticks": db.session.query(func.count(GoldPrice.id)).scalar(),
