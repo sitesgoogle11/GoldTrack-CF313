@@ -100,7 +100,7 @@
           {% if status.last_error %}<div class="result-row"><span>Last error</span><b class="down small">{{ status.last_error }}</b></div>{% endif %}
         </div>
         <button class="btn btn-gold btn-block" style="margin-top:14px" data-refresh-prices>Refresh price now</button>
-        <p class="hint">The scheduler also refreshes every few minutes in the background.</p>
+        <p class="hint">{% if config.DISABLE_SCHEDULER %}This deployment has no background worker, so the price updates when someone presses this button.{% else %}The scheduler also refreshes every few minutes in the background.{% endif %}</p>
       </div>
       <div class="card">
         <h3 style="font-size:1.05rem">What moves these numbers</h3>
