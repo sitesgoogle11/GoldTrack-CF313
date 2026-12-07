@@ -22,8 +22,14 @@ def create_app(config_class=Config) -> Flask:
     app = Flask(__name__, instance_relative_config=True)
     app.config.from_object(config_class)
 
-    os.makedirs(app.instance_path, exist_ok=True)
-    os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
+    # A serverless host serves the code from a read-only directory, so these
+    # may not be creatable there. Nothing needs them when the database and the
+    # upload folder are configured (which they are in production).
+    for path in (app.instance_path, app.config["UPLOAD_FOLDER"]):
+        try:
+            os.makedirs(path, exist_ok=True)
+        except OSError:
+            logging.getLogger(__name__).warning("cannot create %s on this host", path)
 
     logging.basicConfig(level=logging.INFO,
                         format="%(asctime)s %(levelname)s %(name)s: %(message)s")
