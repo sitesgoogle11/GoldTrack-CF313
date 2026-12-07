@@ -254,3 +254,26 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   .footer-grid { grid-template-columns: 1fr; }
   .dropdown-panel { width: min(92vw, 330px); }
 }
+
+/* ---------- gold artwork (every shape is inline SVG, nothing downloaded) ---------- */
+.gold-art { display: block; width: 100%; height: auto; }
+.gold-scene { display: grid; grid-template-columns: 1.4fr .7fr; gap: 14px; align-items: end; margin: 0 0 16px; }
+.gold-scene svg { filter: drop-shadow(0 16px 28px rgba(0, 0, 0, .45)); }
+.karat-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; }
+.karat-chip-card { display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+  border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--panel); }
+.karat-chip-card .k { display: block; font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.karat-chip-card b { display: block; font-size: 1.02rem; font-variant-numeric: tabular-nums; }
+.karat-icon { width: 34px; height: 34px; flex: 0 0 auto; }
+.preset-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.preset-row .btn { padding: 6px 10px; font-size: .74rem; }
+.art-head { display: flex; align-items: center; gap: 16px; }
+.art-head svg { width: 88px; height: auto; flex: 0 0 auto; }
+.art-inline-card { display: flex; align-items: center; gap: 22px; }
+.art-inline { width: 150px; height: auto; flex: 0 0 auto; }
+@media (max-width: 860px) {
+  .karat-strip { grid-template-columns: 1fr; }
+  .art-head { flex-direction: column; align-items: flex-start; }
+  .art-inline-card { flex-direction: column; align-items: flex-start; }
+  .gold-scene { grid-template-columns: 1fr; }
+}

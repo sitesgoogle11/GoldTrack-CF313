@@ -1,10 +1,20 @@
 {% extends "base.html" %}
 {% from "components/cards.html" import gold_card, stat, section_head %}
+{% from "components/gold_art.html" import gold_pound, gold_bars %}
 {% block title %}Gold prices in Egypt - GoldTrack{% endblock %}
 {% block content %}
 <section class="section">
   <div class="container">
-    {{ section_head('Live prices', 'Egyptian gold prices per gram', 'Fetched from the price provider and stored with every update. Nothing on this page is hardcoded.') }}
+    <div class="section-head">
+      <div class="art-head">
+        {{ gold_pound('gp-coin', 'gold-art') }}
+        <div>
+          <div class="eyebrow">Live prices · أسعار الذهب</div>
+          <h2 style="font-size:clamp(1.5rem,3vw,2.1rem)">Egyptian gold prices per gram</h2>
+          <p style="margin:0">Fetched from the price provider and stored with every update. Nothing on this page is hardcoded.</p>
+        </div>
+      </div>
+    </div>
     <div class="grid g3">
       {% for karat in karats %}{{ gold_card(karat, prices.karats[karat]) }}{% endfor %}
     </div>

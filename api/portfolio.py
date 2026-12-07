@@ -45,7 +45,7 @@ def add_holding():
     db.session.add(Transaction(user_id=current_user.id, kind="buy", karat=karat, weight=weight,
                                price_per_gram=price, total=weight * price + fees, note=note))
     db.session.commit()
-    return jsonify(holding.to_dict(), summary=summarise(current_user)), 201
+    return jsonify(holding=holding.to_dict(), summary=summarise(current_user)), 201
 
 
 @portfolio_api.patch("/<int:holding_id>")
@@ -63,7 +63,7 @@ def edit_holding(holding_id):
     db.session.add(Transaction(user_id=current_user.id, kind="edit", karat=karat, weight=weight,
                                price_per_gram=price, total=weight * price + fees, note=note))
     db.session.commit()
-    return jsonify(holding.to_dict(), summary=summarise(current_user))
+    return jsonify(holding=holding.to_dict(), summary=summarise(current_user))
 
 
 @portfolio_api.delete("/<int:holding_id>")

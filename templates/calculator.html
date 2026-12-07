@@ -1,10 +1,32 @@
 {% extends "base.html" %}
 {% from "components/cards.html" import section_head %}
+{% from "components/gold_art.html" import gold_bars, gold_pound %}
 {% block title %}Gold calculator - GoldTrack{% endblock %}
 {% block content %}
 <section class="section">
   <div class="container">
-    {{ section_head('Calculators', 'Gold value and budget, in one place') }}
+    <div class="section-head">
+      <div class="art-head">
+        {{ gold_bars('calc-bars', 'gold-art') }}
+        <div>
+          <div class="eyebrow">Calculators · حاسبة الذهب</div>
+          <h2 style="font-size:clamp(1.5rem,3vw,2.1rem)">Gold value and budget, in one place</h2>
+          <p style="margin:0">Pick a karat and a weight. The price comes from today's live gram price, then your making charge and fees are added on top.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="karat-strip">
+      {% for karat in karats %}
+      <div class="karat-chip-card">
+        {{ gold_pound('ks' ~ karat, 'karat-icon') }}
+        <div>
+          <span class="k">{{ karat }}K · today per gram</span>
+          <b>{{ '{:,.2f}'.format(prices.karats[karat].price) if prices.karats[karat].price else '—' }} EGP</b>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
     <div class="segmented" style="margin-bottom:20px">
       <button class="active" data-tool-tab="value">Gold value</button>
       <button data-tool-tab="budget">How much can I buy?</button>
@@ -39,7 +61,13 @@
             <div class="field-row">
               <div class="field"><label for="value-making">Making charge (%)</label>
                 <input id="value-making" type="number" step="0.5" min="0" value="6">
-                <div class="hint">The shop's workmanship markup, if any.</div>
+                <div class="preset-row">
+                  <button type="button" class="btn btn-sm" data-making-preset="0">No markup</button>
+                  <button type="button" class="btn btn-sm" data-making-preset="5">Typical 5%</button>
+                  <button type="button" class="btn btn-sm" data-making-preset="10">Worked 10%</button>
+                  <button type="button" class="btn btn-sm" data-making-preset="15">Heavy 15%</button>
+                </div>
+                <div class="hint">The shop's workmanship markup, if any. المصنعية</div>
               </div>
               <div class="field"><label for="value-fees">Additional fees (EGP)</label>
                 <input id="value-fees" type="number" step="1" min="0" value="0">

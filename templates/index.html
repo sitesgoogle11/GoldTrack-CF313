@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "components/cards.html" import gold_card, stat, section_head %}
+{% from "components/gold_art.html" import gold_bars, gold_pound %}
 {% block title %}GoldTrack - Track gold. Calculate value. Make better decisions.{% endblock %}
 {% block content %}
 <section class="hero">
@@ -20,6 +21,10 @@
         </div>
       </div>
       <div class="card reveal">
+        <div class="gold-scene">
+          {{ gold_bars('hero-bars', 'gold-art') }}
+          {{ gold_pound('hero-coin', 'gold-art') }}
+        </div>
         <div class="small muted" style="margin-bottom:10px">21K · last 7 days</div>
         <div class="chart-box sm"><canvas id="mini-chart"></canvas></div>
         <div class="glow-line"></div>

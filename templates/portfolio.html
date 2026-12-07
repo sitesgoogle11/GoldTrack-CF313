@@ -1,12 +1,13 @@
 {% extends "base.html" %}
 {% from "components/cards.html" import stat %}
+{% from "components/gold_art.html" import gold_bars, gold_pound, gold_jewelry %}
 {% block title %}My gold portfolio - GoldTrack{% endblock %}
 {% block content %}
 <section class="section">
   <div class="container">
     <div class="section-head">
       <div>
-        <div class="eyebrow">Portfolio</div>
+        <div class="eyebrow">Portfolio · محفظتي</div>
         <h2 style="font-size:clamp(1.5rem,3vw,2.1rem)">My Gold Portfolio</h2>
         <p style="margin:0">Every piece you own, valued at the current market price.</p>
       </div>
@@ -23,6 +24,30 @@
       {{ stat('Total grams', '%.2f g'|format(summary.grams), summary.count ~ ' holdings', id='pf-grams') }}
       {{ stat('Profit / loss', '%+.2f EGP'|format(summary.profit) ~ ' (' ~ '%+.2f'|format(summary.pct) ~ '%)', 'since purchase', id='pf-profit', tone='up' if summary.profit >= 0 else 'down') }}
     </div>
+
+    <div class="karat-strip" style="margin-top:18px">
+      {% for k in summary.karat_rows %}
+      <div class="karat-chip-card">
+        {{ gold_pound('pfk' ~ k.karat, 'karat-icon') }}
+        <div>
+          <span class="k">{{ k.karat }}K · {{ '%.2f'|format(k.weight) }} g</span>
+          <b>{{ '{:,.2f}'.format(k.value) }} EGP</b>
+          <span class="small {{ 'up' if k.profit >= 0 else 'down' }}">{{ '%+.2f'|format(k.profit) }} EGP ({{ '%+.2f'|format(k.pct) }}%)</span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    {% if not summary.rows %}
+    <div class="card art-inline-card" style="margin:18px 0 0">
+      {{ gold_jewelry('pf-empty', 'art-inline') }}
+      <div>
+        <b>Nothing in the vault yet</b>
+        <p class="small" style="margin:6px 0 0">Add a bar, a gold pound or a piece of jewellery with the price you paid.
+          GoldTrack values it at today's price and tracks the gain or loss, karat by karat.</p>
+      </div>
+    </div>
+    {% endif %}
 
     <div style="display:flex;gap:10px;align-items:center;margin:22px 0 12px;flex-wrap:wrap">
       <input id="pf-search" placeholder="Search holdings by karat or note" style="max-width:320px">

@@ -84,6 +84,17 @@
       profitForm.addEventListener("submit", function (e) { e.preventDefault(); runProfit(); });
       runProfit();
     }
+    document.querySelectorAll("[data-making-preset]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const input = document.getElementById("value-making");
+        if (!input) return;
+        input.value = btn.dataset.makingPreset;
+        document.querySelectorAll("[data-making-preset]").forEach(function (b) {
+          b.classList.toggle("btn-gold", b === btn);
+        });
+        runValue();
+      });
+    });
     document.querySelectorAll("[data-tool-tab]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         document.querySelectorAll("[data-tool-tab]").forEach(function (b) { b.classList.toggle("active", b === btn); });

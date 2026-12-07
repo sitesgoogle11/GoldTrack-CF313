@@ -1,0 +1,99 @@
+{# Gold artwork.
+   Every shape on this site is drawn here as inline SVG: no stock photos, no
+   downloads, nothing to license, and nothing that can break if a link dies.
+   Each macro takes a prefix so the gradient ids stay unique when the same
+   picture appears twice on one page. #}
+
+{% macro gold_bars(prefix='bars', cls='') %}
+<svg class="{{ cls }}" viewBox="0 0 300 200" role="img" aria-label="Stacked gold bars">
+  <defs>
+    <linearGradient id="{{ prefix }}-face" x1="0" y1="0" x2=".35" y2="1">
+      <stop offset="0" stop-color="#fbeec2"/>
+      <stop offset=".38" stop-color="#e9c76d"/>
+      <stop offset=".74" stop-color="#c9a227"/>
+      <stop offset="1" stop-color="#9d7a18"/>
+    </linearGradient>
+    <linearGradient id="{{ prefix }}-top" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff8dd"/>
+      <stop offset="1" stop-color="#eed48c"/>
+    </linearGradient>
+    <radialGradient id="{{ prefix }}-glow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#e3bd5f" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#e3bd5f" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="150" cy="180" rx="128" ry="16" fill="url(#{{ prefix }}-glow)"/>
+  <g stroke="#5a420a" stroke-opacity=".45" stroke-width="1">
+    <polygon points="30,120 120,120 138,102 48,102" fill="url(#{{ prefix }}-top)"/>
+    <polygon points="30,120 120,120 130,168 20,168" fill="url(#{{ prefix }}-face)"/>
+    <polygon points="160,120 250,120 268,102 178,102" fill="url(#{{ prefix }}-top)"/>
+    <polygon points="160,120 250,120 260,168 150,168" fill="url(#{{ prefix }}-face)"/>
+    <polygon points="95,72 185,72 203,54 113,54" fill="url(#{{ prefix }}-top)"/>
+    <polygon points="95,72 185,72 195,120 85,120" fill="url(#{{ prefix }}-face)"/>
+  </g>
+  <g fill="none" stroke="#fff6d8" stroke-opacity=".45" stroke-width="1.2">
+    <path d="M30 120h90"/>
+    <path d="M160 120h90"/>
+    <path d="M95 72h90"/>
+  </g>
+</svg>
+{% endmacro %}
+
+{% macro gold_pound(prefix='pound', cls='') %}
+<svg class="{{ cls }}" viewBox="0 0 200 200" role="img" aria-label="Egyptian gold pound coin">
+  <defs>
+    <radialGradient id="{{ prefix }}-coin" cx=".35" cy=".28" r=".85">
+      <stop offset="0" stop-color="#fff6d0"/>
+      <stop offset=".45" stop-color="#e6c470"/>
+      <stop offset=".8" stop-color="#bf9624"/>
+      <stop offset="1" stop-color="#8f6d12"/>
+    </radialGradient>
+    <linearGradient id="{{ prefix }}-rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f6e3a6"/>
+      <stop offset=".5" stop-color="#c9a227"/>
+      <stop offset="1" stop-color="#7d5f0e"/>
+    </linearGradient>
+  </defs>
+  <circle cx="100" cy="100" r="92" fill="url(#{{ prefix }}-rim)"/>
+  <circle cx="100" cy="100" r="86" fill="none" stroke="#6f550c" stroke-opacity=".45"
+          stroke-width="2" stroke-dasharray="2 4"/>
+  <circle cx="100" cy="100" r="78" fill="url(#{{ prefix }}-coin)"/>
+  <circle cx="100" cy="100" r="70" fill="none" stroke="#8a6714" stroke-opacity=".5" stroke-width="1.5"/>
+  <circle cx="100" cy="88" r="17" fill="#fff3c9" fill-opacity=".85"/>
+  <g stroke="#8a6714" stroke-opacity=".55" stroke-width="2" stroke-linecap="round">
+    <path d="M124 88h10"/><path d="M120.8 100l8.6 5"/><path d="M112 108.8l5 8.6"/>
+    <path d="M100 112v10"/><path d="M88 108.8l-5 8.6"/><path d="M79.2 100l-8.6 5"/>
+    <path d="M76 88h-10"/><path d="M79.2 76l-8.6-5"/><path d="M88 67.2l-5-8.6"/>
+    <path d="M100 64V54"/><path d="M112 67.2l5-8.6"/><path d="M120.8 76l8.6-5"/>
+  </g>
+  <text x="100" y="141" text-anchor="middle" font-family="Inter, sans-serif" font-size="15"
+        font-weight="700" fill="#6f550c" fill-opacity=".8">8 g · 21K</text>
+  <text x="100" y="160" text-anchor="middle" font-family="Inter, sans-serif" font-size="9"
+        font-weight="600" letter-spacing="2.6" fill="#6f550c" fill-opacity=".6">GOLD POUND</text>
+</svg>
+{% endmacro %}
+
+{% macro gold_jewelry(prefix='jewel', cls='') %}
+<svg class="{{ cls }}" viewBox="0 0 220 170" role="img" aria-label="Gold necklace with a pendant">
+  <defs>
+    <linearGradient id="{{ prefix }}-metal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f8e7b0"/>
+      <stop offset=".5" stop-color="#d8b45c"/>
+      <stop offset="1" stop-color="#a9801f"/>
+    </linearGradient>
+  </defs>
+  <path d="M28 26C52 118 168 118 192 26" fill="none" stroke="url(#{{ prefix }}-metal)"
+        stroke-width="3" stroke-linecap="round"/>
+  <g fill="url(#{{ prefix }}-metal)">
+    <circle cx="45" cy="58" r="3"/><circle cx="58" cy="82" r="3"/><circle cx="76" cy="99" r="3"/>
+    <circle cx="96" cy="108" r="3"/><circle cx="110" cy="108" r="3"/><circle cx="130" cy="99" r="3"/>
+    <circle cx="148" cy="82" r="3"/><circle cx="161" cy="58" r="3"/>
+  </g>
+  <path d="M110 112l13 18-13 20-13-20z" fill="url(#{{ prefix }}-metal)"
+        stroke="#8a6714" stroke-opacity=".5" stroke-width="1"/>
+  <g stroke="#f8e7b0" stroke-opacity=".8" stroke-width="1.6" stroke-linecap="round">
+    <path d="M186 44l0 10"/><path d="M181 49h10"/>
+    <path d="M34 96l0 8"/><path d="M30 100h8"/>
+  </g>
+</svg>
+{% endmacro %}
