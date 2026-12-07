@@ -10,6 +10,7 @@ Provider chain (first one that answers wins):
   3. last stored price - the app keeps working when the network does not
 """
 import logging
+import threading
 from datetime import date, datetime, timedelta
 
 import requests
@@ -23,6 +24,17 @@ log = logging.getLogger(__name__)
 KARATS = (24, 21, 18)
 OUNCE_GRAMS = 31.1035
 GOLD_POUND_GRAMS = 8.0  # an Egyptian gold pound is 8 g of 21K
+
+# A stored tick is served as-is while it is younger than this. Past it, the
+# next price read fetches a new one - that is what keeps the feed current on a
+# host with no background job.
+LAZY_REFRESH_SECONDS = 300
+# After a failed fetch, wait this long before trying again, so a provider
+# outage does not turn every page view into a 12-second stall.
+LAZY_FAIL_BACKOFF = 60
+# One fetch at a time inside a process; a burst of visitors waits for the same
+# fetch instead of each starting its own.
+_refresh_lock = threading.Lock()
 
 
 class GoldPriceService:
@@ -45,7 +57,7 @@ class GoldPriceService:
         ttl = current_app.config.get("FX_CACHE_SECONDS", 3600)
         if self._fx["rate"] and self._fx["at"] and (now - self._fx["at"]).total_seconds() < ttl:
             return self._fx["rate"]
-        r = requests.get("https://open.er-api.com/v6/latest/USD", timeout=12)
+        r = requests.get("https://open.er-api.com/v6/latest/USD", timeout=8)
         r.raise_for_status()
         rate = float(r.json()["rates"]["EGP"])
         self._fx = {"rate": rate, "at": now}
@@ -55,7 +67,7 @@ class GoldPriceService:
         r = requests.get(
             "https://www.goldapi.io/api/XAU/EGP",
             headers={"x-access-token": key, "Content-Type": "application/json"},
-            timeout=12,
+            timeout=8,
         )
         r.raise_for_status()
         d = r.json()
@@ -69,7 +81,7 @@ class GoldPriceService:
         }
 
     def _from_gold_api(self) -> dict:
-        r = requests.get("https://api.gold-api.com/price/XAU", timeout=12)
+        r = requests.get("https://api.gold-api.com/price/XAU", timeout=8)
         r.raise_for_status()
         usd_oz = float(r.json()["price"])
         rate = self.usd_egp()
@@ -97,6 +109,48 @@ class GoldPriceService:
                 errors.append(f"{name}: {exc}")
                 log.warning("gold provider %s failed: %s", name, exc)
         raise RuntimeError("; ".join(errors) or "no provider configured")
+
+    # ------------------------------------------------------------------
+    # on-demand refresh (no background job needed)
+    # ------------------------------------------------------------------
+    def stored_age(self):
+        """Seconds since the newest stored tick, or None when nothing is stored."""
+        row = GoldPrice.query.order_by(GoldPrice.updated_at.desc(), GoldPrice.id.desc()).first()
+        if row is None or row.updated_at is None:
+            return None
+        return (datetime.utcnow() - row.updated_at).total_seconds()
+
+    def ensure_fresh(self, max_age=None) -> bool:
+        """Refresh only when what is stored is older than the cache window.
+
+        Serverless hosts stop the process between requests, so the scheduler
+        never runs there and nothing else would ever fetch a new price. Every
+        price read calls this instead: the first reader after the window pays
+        for one fetch, everyone else reads the stored tick.
+        """
+        if not current_app.config.get("LAZY_REFRESH", True):
+            return False
+        window = int(max_age if max_age is not None else
+                     current_app.config.get("LAZY_REFRESH_SECONDS", LAZY_REFRESH_SECONDS))
+        age = self.stored_age()
+        if age is not None and age < window:
+            return False
+        last_attempt = self.state.get("last_attempt")
+        if self.state.get("ok") is False and last_attempt is not None:
+            if (datetime.utcnow() - last_attempt).total_seconds() < min(window, LAZY_FAIL_BACKOFF):
+                return False  # the feed failed a moment ago; serve what we have
+        if not _refresh_lock.acquire(blocking=False):
+            return False  # another request is already fetching
+        try:
+            # the lock is process-wide, so re-check: the fetch we waited for
+            # may have just landed
+            age = self.stored_age()
+            if age is not None and age < window:
+                return False
+            log.info("lazy price refresh: stored tick is %.0fs old", age or -1)
+            return self.refresh()
+        finally:
+            _refresh_lock.release()
 
     # ------------------------------------------------------------------
     # writes
