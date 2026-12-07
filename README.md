@@ -10,7 +10,7 @@ Flask + SQLAlchemy + vanilla JS + Chart.js. Dark and light themes, responsive fr
 
 **https://goldtrack-two.vercel.app** - the app is running there right now.
 
-It is deployed on Vercel with a Neon Postgres database. The hosted copy has no background worker, so prices refresh when the page is opened or when you press **Refresh price now**; the scheduler described further down runs only when you host it yourself.
+It is deployed on Vercel with a Neon Postgres database. The hosted copy has no background worker, so prices are refreshed on demand: any page view or `GET /api/prices` checks the stored price and fetches a new one when it is older than five minutes. Opening the site therefore shows a current price, and the provider is hit at most once per five-minute window no matter how many people are reading. The scheduler described further down runs only when you host it yourself.
 
 ## Project idea
 
@@ -37,7 +37,7 @@ Gold is the savings instrument most Egyptian households actually hold, but the n
 |---|---|
 | Backend | Python 3, Flask 3, Flask-Login, Flask-CORS |
 | Database | SQLAlchemy ORM, SQLite by default, PostgreSQL for production |
-| Scheduler | APScheduler (in-process, every `UPDATE_MINUTES`) |
+| Price refresh | On demand on every page or API read (5-minute cache); APScheduler every `UPDATE_MINUTES` when self-hosted |
 | Front end | HTML5, CSS3 (custom design system), vanilla JS, Chart.js 4 |
 | Reports | ReportLab (portfolio PDF), `csv` (portfolio CSV) |
 | Price feed | GoldAPI.io (key) with a keyless fallback (gold-api.com + open.er-api.com) |
@@ -103,7 +103,9 @@ No key? Leave it empty. `GOLD_API_PROVIDER=auto` then falls back to the keyless 
 | `DATABASE_URL` | SQLAlchemy URL. SQLite by default, PostgreSQL in production. |
 | `GOLD_API_KEY` | GoldAPI.io key (optional with the keyless fallback). |
 | `GOLD_API_PROVIDER` | `auto` (default), `goldapi` or `gold-api`. |
-| `UPDATE_MINUTES` | Scheduler interval, default 5. |
+| `UPDATE_MINUTES` | Scheduler interval when self-hosted, default 5. |
+| `LAZY_REFRESH` | `1` (default) refreshes a stale price on the next page or API read. |
+| `LAZY_REFRESH_SECONDS` | How long a stored price is served before a read refreshes it, default 300. |
 | `FX_CACHE_SECONDS` | How long the USD/EGP rate is cached, default 3600. |
 | `CORS_ORIGINS` | Comma-separated origins allowed to call `/api/*`. |
 | `SESSION_COOKIE_SECURE` | Set to `1` behind HTTPS. |
@@ -146,13 +148,15 @@ The admin dashboard lives at `/admin`.
 
 To change provider, edit `fetch_provider()` only - nothing else in the app knows where prices come from.
 
-## How the scheduled updates work
+## How prices stay current
 
-`tasks/scheduler.py` starts an APScheduler background job when the app boots:
+There are two paths, and the first one is what keeps the hosted copy live.
 
-- every `UPDATE_MINUTES` (default 5) it calls `gold_service.refresh()`;
-- the refresh fetches, stores, then runs `services/alerts.run_checks()`: price alerts, a once-per-12-hours daily-move notification, and a portfolio-change notification;
-- failures are logged and never crash the process; the next tick simply tries again.
+**On demand (default, and the only one that works on serverless hosting).** `gold_service.ensure_fresh()` runs on every page view and every `GET /api/prices` (registered as a `before_request` hook in `app.py`). It reads the newest stored tick and does nothing while that tick is younger than `LAZY_REFRESH_SECONDS` (default 300). Older than that, the request fetches one new price, stores it, and every card on the page shows it - so the "Last update" line always describes the price you are looking at. The first visitor after the window waits about half a second; everyone else reads the stored tick. A failed fetch is not retried for a minute, so a provider outage degrades to "serve the last stored price" instead of stalling every page. Set `LAZY_REFRESH=0` to turn this off.
+
+**Scheduled (self-hosted only).** `tasks/scheduler.py` starts an APScheduler background job when the app boots and keeps a long-lived process alive, which a serverless function does not. Every `UPDATE_MINUTES` (default 5) it calls `gold_service.refresh()`. On Vercel the process is gone between requests, so that job never ticks there - hence the on-demand path above. Set `DISABLE_SCHEDULER=1` where you do not want it.
+
+Either path ends in `gold_service.refresh()`, which fetches, stores, then runs `services/alerts.run_checks()`: price alerts, a once-per-12-hours daily-move notification, and a portfolio-change notification. Failures are logged and never crash the process; the next read or tick simply tries again.
 
 Run one refresh by hand with `flask --app app refresh-prices`.
 
@@ -199,4 +203,4 @@ DELETE /api/admin/users/<id>
 
 - Forgot-password needs an SMTP setup to email the reset link; without one the link is shown in the UI and written to the server log (fine for a demo, not for production).
 - The keyless provider converts a USD ounce price with the current USD/EGP rate, so it is a market reference, not a shop quote.
-- The scheduler runs inside the web process. With several workers, move it to a single dedicated worker or a cron job calling `flask --app app refresh-prices`.
+- The scheduler runs inside the web process. With several workers, move it to a single dedicated worker or a cron job calling `flask --app app refresh-prices`. The on-demand refresh needs none of that, but on a host that runs several separate instances at once, each instance can fetch once per window.
