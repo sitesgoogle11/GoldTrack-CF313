@@ -72,6 +72,18 @@ def create_app(config_class=Config) -> Flask:
         if gold_service.latest(21) is None:
             gold_service.refresh()
 
+    # ---------- keep prices current ----------
+    @app.before_request
+    def _refresh_stale_prices():
+        """A price read refreshes a stale feed.
+
+        The scheduler below only runs on a host that keeps the process alive.
+        On serverless hosting every request gets a fresh process, so the feed is
+        refreshed on demand instead, at most once per LAZY_REFRESH_SECONDS.
+        """
+        if request.method in ("GET", "HEAD") and not request.path.startswith("/static"):
+            gold_service.ensure_fresh()
+
     # ---------- background scheduler ----------
     start_scheduler(app)
 
