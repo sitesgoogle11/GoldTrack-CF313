@@ -32,6 +32,11 @@ class Config:
     UPDATE_MINUTES = int(os.getenv("UPDATE_MINUTES", "5"))
     # serverless deployments set this: no long-lived process to host the scheduler
     DISABLE_SCHEDULER = os.getenv("DISABLE_SCHEDULER", "0") == "1"
+    # on-demand refresh: a price read fetches a new tick when the stored one is
+    # older than this many seconds. This is what keeps the feed live on a host
+    # with no background job.
+    LAZY_REFRESH = os.getenv("LAZY_REFRESH", "1") == "1"
+    LAZY_REFRESH_SECONDS = int(os.getenv("LAZY_REFRESH_SECONDS", "300"))
 
     # --- sessions / security ---
     SESSION_COOKIE_HTTPONLY = True
